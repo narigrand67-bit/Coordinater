@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CP Geometry Visualizer</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; margin: 20px; background-color: #f0f0f0; }
+        textarea { width: 400px; height: 60px; margin: 10px; padding: 5px; font-size: 16px; }
+        button { padding: 8px 20px; margin: 10px; font-size: 16px; }
+        canvas { border: 2px solid #333; background-color: #fff; margin-top: 20px; }
+        h1 { color: #222; }
+    </style>
+</head>
+<body>
+    <h1>CP Geometry Visualizer</h1>
+    <p>Enter coordinates (x1 y1 x2 y2 ...), integers from -100 to 100:</p>
+    <textarea id="coordsInput" placeholder="1 2 2 3 -1 100"></textarea><br>
+    <button onclick="plotPoints()">Plot Points</button>
+    
+    <canvas id="plane" width="600" height="600"></canvas>
+
+    <script>
+        const canvas = document.getElementById('plane');
+        const ctx = canvas.getContext('2d');
+
+        const canvasWidth = canvas.width;
+        const canvasHeight = canvas.height;
+        const originX = canvasWidth / 2;
+        const originY = canvasHeight / 2;
+        const maxCoord = 100; // max coordinate
+        const scale = Math.min(canvasWidth, canvasHeight) / (2 * maxCoord + 20); // scale to fit points
+
+        function drawPlane() {
+            // Clear canvas
+            ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+
+            // Draw grid lines
+            ctx.strokeStyle = '#ddd';
+            ctx.lineWidth = 1;
+            for (let x = -maxCoord; x <= maxCoord; x += 10) {
+                const cx = originX + x * scale;
+                ctx.beginPath();
+                ctx.moveTo(cx, 0);
+                ctx.lineTo(cx, canvasHeight);
+                ctx.stroke();
+            }
+            for (let y = -maxCoord; y <= maxCoord; y += 10) {
+                const cy = originY - y * scale;
+                ctx.beginPath();
+                ctx.moveTo(0, cy);
+                ctx.lineTo(canvasWidth, cy);
+                ctx.stroke();
+            }
+
+            // Draw axes
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = 2;
+            // X-axis
+            ctx.beginPath();
+            ctx.moveTo(0, originY);
+            ctx.lineTo(canvasWidth, originY);
+            ctx.stroke();
+            // Y-axis
+            ctx.beginPath();
+            ctx.moveTo(originX, 0);
+            ctx.lineTo(originX, canvasHeight);
+            ctx.stroke();
+
+            // Draw axis ticks and labels
+            ctx.fillStyle = '#000';
+            ctx.font = '12px Arial';
+            for (let x = -maxCoord; x <= maxCoord; x += 10) {
+                const cx = originX + x * scale;
+                ctx.beginPath();
+                ctx.moveTo(cx, originY - 5);
+                ctx.lineTo(cx, originY + 5);
+                ctx.stroke();
+                if (x !== 0) ctx.fillText(x, cx - 10, originY + 15);
+            }
+            for (let y = -maxCoord; y <= maxCoord; y += 10) {
+                const cy = originY - y * scale;
+                ctx.beginPath();
+                ctx.moveTo(originX - 5, cy);
+                ctx.lineTo(originX + 5, cy);
+                ctx.stroke();
+                if (y !== 0) ctx.fillText(y, originX + 8, cy + 4);
+            }
+        }
+
+        function plotPoints() {
+            drawPlane(); // draw axes and grid
+
+            const input = document.getElementById('coordsInput').value.trim();
+            const arr = input.split(/\s+/).map(Number);
+
+            if (arr.length % 2 !== 0) {
+                alert("Enter coordinates in pairs!");
+                return;
+            }
+
+            ctx.fillStyle = 'red';
+            ctx.font = '14px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'bottom';
+
+            for (let i = 0; i < arr.length; i += 2) {
+                const x = arr[i];
+                const y = arr[i+1];
+
+                if (x < -maxCoord || x > maxCoord || y < -maxCoord || y > maxCoord) {
+                    alert(`Point (${x}, ${y}) out of bounds (-${maxCoord} to ${maxCoord})`);
+                    continue;
+                }
+
+                const cx = originX + x * scale;
+                const cy = originY - y * scale;
+
+                // Draw point circle
+                ctx.beginPath();
+                ctx.arc(cx, cy, 6, 0, 2 * Math.PI);
+                ctx.fill();
+
+                // Draw coordinate label
+                ctx.fillText(`(${x},${y})`, cx, cy - 8);
+            }
+        }
+
+        // Draw initial plane
+        drawPlane();
+    </script>
+</body>
+</html>
